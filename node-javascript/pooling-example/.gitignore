@@ -157,3 +157,10 @@ yarn.lock
 
 # Rendered videos
 src/rendered-videos
+
+node_modules
+.env
+.env.*
+!.env.dist
+src/rendered-videos/*
+!src/rendered-videos/.gitkeep
