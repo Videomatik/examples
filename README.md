@@ -14,7 +14,11 @@ All projects have the same goal: to make videos of 5 products that are on specia
 
 Before you can run any of the projects, you will need an **API key**. In order to get yours, simply go to [Videomatik's dashboard](https://dashboard.videomatik.com.br/), create you **account** and go to the **API keys** tab. You should already see your first API key in the page.
 
-Be mindful that you will need to put this key on the `.env` file of the projects you want to run. 
+Store the key only in the local environment for the example you run.
+Use Node 22.23.4 or a supported newer release. Each sample installs with
+`npm ci`. The lockfiles and npm overrides bring maintained transport packages
+to the published 2.2.0 SDK. Keep the overrides until a replacement is verified.
+Run `npm test` for an offline exercise. Running `npm start` requests real videos.
 
 ## Core Concepts
 
@@ -57,16 +61,16 @@ You can pass a webhook just like the example below and it will receive a POST re
 actions: [
   {
     type: 'webhook',
-    url: 'https://webhook.site/<webhook id>'
+    url: 'https://example.invalid/your-private-callback'
   },
   {
     type: 'webhook',
-    url: 'https://webhook.site/<webhook 2 id>'
+    url: 'https://example.invalid/another-private-callback'
   }
 ]
 ```
 
-We recommend using [webhook.site](https://webhook.site/) as a way of testing your webhook responses.
+Use the included loopback tests for development. Send real notifications only to a private callback you control.
 
 The webhook action will be triggered twice, ***when the video starts rendering and when the video finishes.*** In both cases you will receive the ***videoRequestId*** and the ***state*** of the request, which can be "render" or "finished".
 
@@ -97,25 +101,18 @@ As previously mentioned, each programming language has it's own folder (such as 
 
 For each programming languages, there will be two different examples:
 
-### Pooling
+### Polling
 
-In this example, you will execute a script that will, **sequentially**, create video requests for all the products. 
-
-After each one is created, the program will starting **pooling** Videomatik every 10 seconds to discover the state of the video rendering process, printing it to the terminal.
-
-When the video is completely rendered, the script will download it to the `rendered-videos/` folder.
-
-After downloading all the videos, the process ends.
+The [polling sample](node-javascript/pooling-example) checks one video at a
+time, waiting ten seconds between requests. It downloads the result after the
+API confirms completion.
 
 ### Webhook
 
-In this example, you will execute a script that will create video requests for all the products **in parallel**. 
-
-After each one is created, the program will await for a webhook to come from Videomatik, stating that the **rendering** process **started** or already **completed**, printing to the terminal accordingly. For this to happen, a simple **HTTP server** is open in port 3333 (by default) with only **one route** that handles the webhook call (`'/videomatik-webhook'`).
-
-When the video is completely rendered, the script will download it to the `rendered-videos/` folder.
-
-After downloading all the videos, the process ends.
+The [webhook sample](node-javascript/webhook-example) registers a private
+callback path. It uses the request ID to fetch the status and download URL
+from the authenticated API. For a live run, supply an HTTPS origin or an
+ngrok account token. Only share real callback URLs with Videomatik.
 
 ## Contributing
 
